@@ -279,6 +279,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Type','application/json; charset=utf-8')
         if cookie: self.send_header('Set-Cookie',cookie)
         self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
+    def end_headers(self):
+        path=urlparse(self.path).path
+        if path=='/' or path.endswith(('.html','.js','.css')):
+            self.send_header('Cache-Control','no-cache')
+        super().end_headers()
     def authorized(self):
         cookie=SimpleCookie(self.headers.get('Cookie',''))
         token=cookie.get('cs2_session')
